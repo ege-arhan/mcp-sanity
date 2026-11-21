@@ -4,6 +4,12 @@
 
 Not another static config linter — it launches the servers.
 
+[![CI](https://github.com/ege-arhan/mcp-sanity/actions/workflows/ci.yml/badge.svg)](https://github.com/ege-arhan/mcp-sanity/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue?style=flat-square)](pyproject.toml)
+[![Zero dependencies](https://img.shields.io/badge/dependencies-0-success?style=flat-square)](pyproject.toml)
+
+
 ```
 $ mcp-sanity
 
@@ -29,9 +35,9 @@ warnings
 ## Install
 
 ```bash
-pipx install mcp-sanity     # or: pip install mcp-sanity
-# zero-install:
-uvx mcp-sanity
+pipx install git+https://github.com/ege-arhan/mcp-sanity   # PyPI release pending
+# or from a clone:
+pipx install .
 ```
 
 Python ≥ 3.11, standard library only. No dependencies.
@@ -72,7 +78,7 @@ Exit codes: `0` all healthy · `2` server can't start (missing binary / crashes)
     upload-sarif: "true"   # needs security-events: write
 ```
 
-Exit-code gate without the action: `pipx run mcp-sanity --config .mcp.json --timeout 30`.
+Exit-code gate without the action: `pipx run --spec git+https://github.com/ege-arhan/mcp-sanity mcp-sanity --config .mcp.json --timeout 30`.
 SARIF report for code scanning: `mcp-sanity --config .mcp.json --sarif results.sarif`.
 
 ## What it detects
