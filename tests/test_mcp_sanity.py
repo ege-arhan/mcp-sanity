@@ -46,6 +46,33 @@ def test_discover_json_toml_opencode():
     oservers = discover.load_servers(oc, "opencode", "opencode")
     assert oservers[0].command == "npx" and oservers[0].args[0] == "-y", oservers
 
+def test_toml_fallback_multiline_array(monkeypatch, tmp_path):
+    text = '''
+[mcp_servers.fs]
+command = "npx"
+args = [
+    "-y",
+    "server-filesystem",
+]
+'''
+
+    monkeypatch.setattr(discover, "tomllib", None)
+
+    result = discover._parse_toml_fallback(text)
+
+    assert result["mcp_servers"]["fs"]["command"] == "npx"
+    assert result["mcp_servers"]["fs"]["args"] == [
+        "-y",
+        "server-filesystem",
+    ]
+
+    toml_cfg = tmp_path / "codex_multiline.toml"
+    toml_cfg.write_text(text)
+
+    servers = discover.load_codex(toml_cfg)
+
+    assert len(servers) == 1
+    assert servers[0].args == ["-y", "server-filesystem"]
 
 def test_probe_real_handshake():
     r = probe.probe_server(PY, [str(FX / "good_server.py")], {}, timeout=10)

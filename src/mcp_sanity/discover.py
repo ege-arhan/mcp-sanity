@@ -17,30 +17,46 @@ except ModuleNotFoundError:
 def _parse_toml_fallback(text: str) -> dict:
     out: dict = {}
     current: dict = out
+    pending = ""
+
     for raw_line in text.splitlines():
         line = raw_line.strip()
+
         if not line or line.startswith("#"):
             continue
-        if line.startswith("[") and line.endswith("]"):
+
+        if not pending and line.startswith("[") and line.endswith("]"):
             current = out
             parts = [p.strip() for p in line[1:-1].split(".")]
             for part in parts:
                 current = current.setdefault(part, {})
             continue
-        if "=" in line and isinstance(current, dict):
+
+        if not pending and "=" in line and isinstance(current, dict):
             k, v = line.split("=", 1)
             k = k.strip()
-            v = v.strip()
-            if v.lower() == "true":
-                val: object = True
-            elif v.lower() == "false":
-                val = False
-            else:
-                try:
-                    val = ast.literal_eval(v)
-                except Exception:
-                    val = v.strip("\"'")
-            current[k] = val
+            pending = v.strip()
+        elif pending:
+            pending += " " + line
+        else:
+            continue
+
+        if pending.count("[") > pending.count("]"):
+            continue
+
+        if pending.lower() == "true":
+            val: object = True
+        elif pending.lower() == "false":
+            val = False
+        else:
+            try:
+                val = ast.literal_eval(pending)
+            except Exception:
+                val = pending.strip("\"'")
+
+        current[k] = val
+        pending = ""
+
     return out
 
 
