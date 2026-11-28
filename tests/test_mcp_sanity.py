@@ -46,7 +46,17 @@ def test_discover_json_toml_opencode():
     oservers = discover.load_servers(oc, "opencode", "opencode")
     assert oservers[0].command == "npx" and oservers[0].args[0] == "-y", oservers
 
+def test_candidate_configs_windows_claude_desktop(monkeypatch, tmp_path):
+    monkeypatch.setenv("APPDATA", str(tmp_path))
 
+    config_dir = tmp_path / "Claude"
+    config_dir.mkdir()
+    config_file = config_dir / "claude_desktop_config.json"
+    config_file.write_text("{}")
+
+    candidates = discover.candidate_configs()
+
+    assert (config_file, "claude-desktop", "json") in candidates
 def test_probe_real_handshake():
     r = probe.probe_server(PY, [str(FX / "good_server.py")], {}, timeout=10)
     assert r.status == "OK", r
