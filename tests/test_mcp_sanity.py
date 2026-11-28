@@ -326,6 +326,27 @@ def test_flaky_retry():
         (FX / m).unlink(missing_ok=True)
 
 
+def test_pyproject_version_matches_dunder_version():
+    import re
+
+    from mcp_sanity import __version__
+
+    pyproject_text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+
+    try:
+        import tomllib
+    except ModuleNotFoundError:
+        match = re.search(
+            r'(?m)^version\s*=\s*["\']([^"\']+)["\']\s*$',
+            pyproject_text,
+        )
+        assert match is not None, "Could not find project version in pyproject.toml"
+        pyproject_version = match.group(1)
+    else:
+        pyproject_version = tomllib.loads(pyproject_text)["project"]["version"]
+
+    assert pyproject_version == __version__
+
 def test_schema_stability():
     only_good = _cfg("only_good.json", {"mcpServers": {
         "ok": {"command": PY, "args": [str(FX / "good_server.py")]}}})
