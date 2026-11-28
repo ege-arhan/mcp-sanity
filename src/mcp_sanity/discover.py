@@ -132,6 +132,13 @@ def candidate_configs() -> list[tuple[Path, str, str]]:
         (home / ".config" / "opencode" / "opencode.json", "opencode", "opencode"),
         (Path.cwd() / ".mcp.json", "claude-code", "json"),
     ]
+    appdata = os.environ.get("APPDATA")
+    if appdata:
+        cands.append(
+            (Path(appdata) / "Claude" / "claude_desktop_config.json",
+             "claude-desktop", "json")
+        )
+
     return [(p, c, k) for p, c, k in cands if p.is_file()]
 
 
