@@ -40,7 +40,7 @@ pipx install git+https://github.com/ege-arhan/mcp-sanity   # PyPI release pendin
 pipx install .
 ```
 
-Python ≥ 3.11, standard library only. No dependencies.
+Python ≥ 3.10, standard library only. No dependencies.
 
 ## Usage
 
@@ -70,7 +70,7 @@ Exit codes: `0` all healthy · `2` server can't start (missing binary / crashes)
 ### GitHub Action
 
 ```yaml
-- uses: ege-arhan/mcp-sanity@v0.1.0
+- uses: ege-arhan/mcp-sanity@v0.1.1
   with:
     config: .mcp.json
     timeout: "30"
